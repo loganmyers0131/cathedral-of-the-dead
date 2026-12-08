@@ -4,6 +4,7 @@ import java.util.List;
 public class Physics {
     public static final double GRAVITY = 1000;
     private static final double MAX_DT = 1.0 / 30;
+    private static final double EPS = 1e-6;
 
     private Physics() {}
 
@@ -12,13 +13,13 @@ public class Physics {
         List<GameObject> all = GameObject.all();
         List<BoxCollider> solids = new ArrayList<>();
         for (GameObject o : all) {
-            if (o.hasCollider() && !o.hasPhysicsBody()) {
+            if (o.hasCollider() && o.isSolid()) {
                 solids.add(o.getWorldCollider());
             }
         }
 
         for (GameObject o : all) {
-            if (o.hasPhysicsBody() && o.hasCollider()) {
+            if (o.hasPhysicsBody()) {
                 movePhysicsBody(o, solids, dt);
             }
         }
@@ -29,12 +30,17 @@ public class Physics {
         physicsBody.clearContacts();
         Vector2 d = physicsBody.integrate(dt, GRAVITY);
 
+        if (!obj.hasCollider()) {
+            obj.setPosition(obj.getPosition().add(d));
+            return;
+        }
+
         // X axis
         if (d.x() != 0) {
             obj.setPosition(obj.getPosition().x() + d.x(), obj.getPosition().y());
             BoxCollider box = obj.getWorldCollider();
             for (BoxCollider s : solids) {
-                if (!box.intersects(s)) continue;
+                if (!overlaps(box, s)) continue;
                 double fix = d.x() > 0 ? s.left() - box.right() : s.right() - box.left();
                 obj.setPosition(obj.getPosition().x() + fix, obj.getPosition().y());
                 physicsBody.setVelocity(new Vector2(0, physicsBody.getVelocity().y()));
@@ -49,7 +55,7 @@ public class Physics {
             obj.setPosition(obj.getPosition().x(), obj.getPosition().y() + d.y());
             BoxCollider box = obj.getWorldCollider();
             for (BoxCollider s : solids) {
-                if (!box.intersects(s)) continue;
+                if (!overlaps(box, s)) continue;
                 double fix = d.y() > 0 ? s.top() - box.bottom() : s.bottom() - box.top();
                 obj.setPosition(obj.getPosition().x(), obj.getPosition().y() + fix);
                 physicsBody.setVelocity(new Vector2(physicsBody.getVelocity().x(), 0));
@@ -59,5 +65,10 @@ public class Physics {
             }
         }
         
+    }
+
+    private static boolean overlaps(BoxCollider box, BoxCollider solid) {
+        return new BoxCollider(box.left() + EPS, box.top() + EPS,
+            box.size().x() - 2 * EPS, box.size().y() - 2 * EPS).intersects(solid);
     }
 }

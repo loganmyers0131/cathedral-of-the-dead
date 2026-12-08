@@ -16,6 +16,7 @@ public class PhysicsTest {
     private GameObject solid(double x, double y, double w, double h) {
         GameObject g = new GameObject(new Vector2(x, y), Layer.TILE);
         g.setCollider(new BoxCollider(0, 0, w, h));
+        g.setSolid(true);
         return g;
     }
 
@@ -48,18 +49,6 @@ public class PhysicsTest {
     @Test
     void stepWithNoGameObjectsDoesNotThrow() {
         assertDoesNotThrow(() -> Physics.step(DT));
-    }
-
-    @Test
-    void bodyWithoutColliderIsNotMoved() {
-        GameObject g = new GameObject(Vector2.ZERO, Layer.PLAYER);
-        PhysicsBody pb = new PhysicsBody();
-        pb.setVelocity(new Vector2(100, 100));
-        g.setPhysicsBody(pb);
-
-        Physics.step(DT);
-        assertEquals(0.0, g.getPosition().x(), DELTA);
-        assertEquals(0.0, g.getPosition().y(), DELTA);
     }
 
     @Test
@@ -299,5 +288,28 @@ public class PhysicsTest {
         assertTrue(b.getPhysicsBody().isGrounded());
         assertEquals(90.0, a.getPosition().y(), DELTA);
         assertEquals(140.0, b.getPosition().y(), DELTA);
+    }
+    
+    @Test
+    void nonSolidColliderDoesNotBlockBody() {
+        GameObject trigger = new GameObject(new Vector2(0, 100), Layer.ITEM);
+        trigger.setCollider(new BoxCollider(0, 0, 100, 10));
+        GameObject g = body(0, 89, 10, 10, new Vector2(0, 500));
+        Physics.step(DT);
+
+        assertFalse(g.getPhysicsBody().isGrounded());
+        assertEquals(94.0, g.getPosition().y(), DELTA);
+        assertEquals(500.0, g.getPhysicsBody().getVelocity().y(), DELTA);
+    }
+
+    @Test
+    void tinyOverlapFromRoundingIsIgnored() {
+        solid(0, 100, 1000, 10);
+        GameObject g = body(0, 90 + 1e-9, 10, 10, new Vector2(100, 0));
+        Physics.step(DT);
+
+        assertEquals(1.0, g.getPosition().x(), DELTA);
+        assertFalse(g.getPhysicsBody().isTouchingRight());
+        assertFalse(g.getPhysicsBody().isTouchingLeft());
     }
 }

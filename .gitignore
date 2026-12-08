@@ -23,4 +23,7 @@
 hs_err_pid*
 replay_pid*
 
-*bin/
+# Build output
+bin/
+bin-test/
+out/
