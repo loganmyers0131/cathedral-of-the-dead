@@ -1,4 +1,3 @@
-package src;
 public class PhysicsBody {
     private Vector2 velocity = Vector2.ZERO;
     private Vector2 acceleration = Vector2.ZERO;

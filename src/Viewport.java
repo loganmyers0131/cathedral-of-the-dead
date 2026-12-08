@@ -1,4 +1,3 @@
-package src;
 public record Viewport(int offsetX, int offsetY, double scale) {
     public static final int WIDTH = 640, HEIGHT = 480;
 

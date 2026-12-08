@@ -1,8 +1,4 @@
-package test;
 import org.junit.jupiter.api.Test;
-
-import src.Viewport;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ViewportTest {

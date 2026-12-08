@@ -1,4 +1,3 @@
-package src;
 import java.util.Objects;
 
 public record BoxCollider(Vector2 position, Vector2 size) {

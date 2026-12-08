@@ -1,15 +1,6 @@
-package test;
 import org.junit.jupiter.api.Test;
-
-import src.BoxCollider;
-import src.GameObject;
-import src.Layer;
-import src.Sprite;
-import src.Vector2;
-
 import org.junit.jupiter.api.BeforeEach;
 import static org.junit.jupiter.api.Assertions.*;
-
 import java.util.List;
 
 public class GameObjectTest {

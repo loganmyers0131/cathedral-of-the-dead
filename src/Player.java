@@ -1,4 +1,3 @@
-package src;
 import java.awt.event.KeyEvent;
 
 public class Player {

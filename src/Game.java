@@ -1,4 +1,3 @@
-package src;
 import java.awt.Color;
 import javax.swing.Timer;
 
@@ -40,7 +39,7 @@ public final class Game {
         block(80, 330, 80, 16, gray);           // low ceiling: 22px of headroom, for head bumps
 
         player = new Player(new Vector2(300, 200),
-                            Sprite.load("/test-player.png"));
+                            Sprite.load("/sprites/test-player.png"));
     }
 
     // only for testing

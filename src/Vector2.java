@@ -1,4 +1,3 @@
-package src;
 /**
  * A record class which supports vector objects and arithmetic.
  * Vector2 A vector record which stores an x and a y component
