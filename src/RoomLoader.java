@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class RoomLoader {
@@ -12,25 +13,39 @@ public final class RoomLoader {
     private RoomLoader() {}
 
     public static RoomData parse(String id, List<String> lines) {
+        if (lines.isEmpty()) throw new IllegalArgumentException(id + ": room is empty");
         int width = lines.get(0).length();
-        char[][] tiles = new char[lines.size()][];
+        int height = lines.size();
+        char[][] tiles = new char[height][];
         Vector2 spawn = null;
-        for (int row = 0; row < lines.size(); row++) {
+        List<RoomData.DoorSpec> doors = new ArrayList<>();
+        for (int row = 0; row < height; row++) {
             String line = lines.get(row);
             if (line.length() != width)
                 throw new IllegalArgumentException(id + ": row " + row + " has width " + line.length() + ", expected " + width);
             tiles[row] = line.toCharArray();
-            int col = line.indexOf('P');
-            if (col >= 0) {
-                if (spawn != null) throw new IllegalArgumentException(id + ": more than one spawn");
-                spawn = new Vector2(col * TILE, (row + 1) * TILE - 32); // 32 is player height
+            for (int col = 0; col < line.length(); col++) {
+                char c = line.charAt(col);
+                if (c == 'P') {
+                    if (spawn != null) throw new IllegalArgumentException(id + ": more than one spawn");
+                    spawn = new Vector2(col * TILE, (row + 1) * TILE - 32);
+                } else if (c >= '1' && c <= '9') {
+                    doors.add(new RoomData.DoorSpec(c - '0',
+                        new Vector2(col * TILE, row * TILE), edgeOf(col, width)));
+                }
             }
         }
         if (spawn == null) throw new IllegalArgumentException(id + ": no spawn 'P'");
-        return new RoomData(id, tiles, spawn);
+        return new RoomData(id, tiles, spawn, doors);
     }
 
-    public static RoomData RoomData(String id) {
+    public static DoorEdge edgeOf(int col, int width) {
+        if (col == 0) return DoorEdge.LEFT;
+        if (col == width - 1) return DoorEdge.RIGHT;
+        return DoorEdge.NONE;
+    }
+
+    public static RoomData load(String id) {
         String path = "/rooms/" + id + ".txt";
         try (InputStream in = RoomLoader.class.getResourceAsStream(path)) {
             if (in == null) throw new IllegalArgumentException("Missing room: " + path);
@@ -44,9 +59,9 @@ public final class RoomLoader {
         for (int row = 0; row < room.tiles().length; row++) {
             int col = 0;
             while (col < room.tiles()[row].length) {
-                if (room.tiles()[row][col] != '#') { col++; continue; }
+                if (!isSolid(room.tiles()[row][col])) { col++; continue; }
                 int start = col;
-                while (col < room.tiles()[row].length && room.tiles()[row][col] == '#') col++;
+                while (col < room.tiles()[row].length && isSolid(room.tiles()[row][col])) col++;
                 int w = (col - start) * TILE;
                 GameObject tile = new GameObject(new Vector2(start * TILE, row * TILE), Layer.TILE);
                 tile.setSprite(new Sprite(TILE_COLOR, w, TILE));
@@ -54,5 +69,10 @@ public final class RoomLoader {
                 tile.setSolid(true);
             }
         }
+        for (RoomData.DoorSpec spec : room.doors()) {
+            new Door(spec.position(), spec.id(), spec.edge());
+        }
     }
+
+    private static boolean isSolid(char c) { return c == '#'; }
 }

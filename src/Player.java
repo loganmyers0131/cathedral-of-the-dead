@@ -7,14 +7,19 @@ public class Player {
     private static final int MAX_HEALTH = 100;
     private static final int MAX_BLOOD = 100;
 
-    private final GameObject gameObject;
-    private final PhysicsBody body;
+    private final Sprite sprite;
+    private GameObject gameObject;
+    private PhysicsBody body;
 
     private int health = MAX_HEALTH;
     private int blood = 0;
     private int facing = 1; // 1 is right -1 is left
 
-    public Player(Vector2 spawn, Sprite sprite) {
+    public Player(Sprite sprite) {
+        this.sprite = sprite;
+    }
+
+    public void enterRoom(Vector2 spawn) {
         gameObject = new GameObject(spawn, Layer.PLAYER);
         gameObject.setCollider(new BoxCollider(Vector2.ZERO, SIZE));
         body = new PhysicsBody();
@@ -34,6 +39,8 @@ public class Player {
     }
 
     public GameObject getGameObject() { return gameObject; }
+    public Vector2 getSize() { return SIZE; }
+    public Vector2 getCenter() { return gameObject.getPosition().add(SIZE.scale(0.5)); }
     public int getHealth() { return health; }
     public int getBlood() { return blood; }
     public int getFacing() { return facing; }

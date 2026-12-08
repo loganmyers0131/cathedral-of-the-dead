@@ -33,3 +33,15 @@ Prompt: Write JUnit test cases in new files named with the class they are testin
 Diff: A new BoxColliderTest file (+303 -0), A new ViewportTest file (+194, -0), and a new PhysicsTest file (+345, -0)
 Decisions: After spot checking the tests and looking at the names of each test, most seem helpful on verifying the logic of each file, there were some holes and in these cases I asked for them to be filled or fixed. 
 Reason: The test cases for the most part seemed helpful and also fit with my desired logic for each of the files. After running all of the test cases passed as well.
+
+### Task 4: Add a Camera feature
+Prompt: Add a camera feature. A camera is a top-left position of the visible 640x480 slice of the room, in world pixels, every tick it should center on the player and clamp to the room's pixel bounds. If a room is smaller than the screen it should get centered instead. (RoomData needs to expose the rooms pixel width and height which it can compute from the TILE and grid size)
+Diff: RoomData.java (+4, -1), Camera.java (+42, -0), Renderer.java (+2, -1), Player.java (+1, -0), GamePanel.java (+4, -1), Game.java (+3, -0). Mainly made Camera.java which includes a position which clamps to the levels edges.
+Decisions: Save
+Reason: After running the game the camera does indeed clamp to the edges of the level on every side. When loading a level smaller than the camera size it also does the centering correctly.
+
+### Task 5: Adding doors that bridge levels
+Prompt: Add doors to the game. A door is a non-solid GameObject with a collider, placed from a digit in the room file (1 to 9). It needs its id in the room and where it leads. The links should be in one res/world.txt (start: 1 hall: 1) means that door 1 of start connects to door 1 of hall. These should be loaded into a World object which will store the worldstate. Input should lock and the screen should fade out when entering a door. While fully black Game should call loadRoom with the target room and the player should appear standing at the partner doors position (standing next to it, to the right if the door is on the left edge of the room and vice versa) The screen should then fade in and input should come back.
+Diff: DoorEdge.java (+10, -5), Door.java (+86, -0), World.java (+57, -0), RoomData.java (+5, -1), RoomLoader.java (+28, -9), InputManager.java (+12, -0), GamePanel.java (+11, -0), Player.java (+1, -0), Game.java (+65, -5), World.txt (+1, -0), WorldTest.java (+17, -0), DoorTest.java (+47, -2). Many of the edited files have additional lines just to expose or update states. Doors and World are new and RoomLoader was changed to include the new objects.
+Decision: Save (Except for the rooms)
+Reason: After creating rooms (which the model couldn't grasp) and running the program the rooms connected correctly and so far the tests both visually and programmatically work.

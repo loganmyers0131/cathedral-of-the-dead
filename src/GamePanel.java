@@ -8,12 +8,22 @@ import javax.swing.JPanel;
 
 public class GamePanel extends JPanel {
     private final Renderer renderer = new Renderer();
+    private final Camera camera = new Camera();
+    private float fadeAlpha = 0f;
 
     public GamePanel() {
         setPreferredSize(new Dimension(Viewport.WIDTH, Viewport.HEIGHT));
         setBackground(Color.BLACK);
         setFocusable(true);
     }
+
+    public Camera getCamera() { return camera; }
+
+    public void setFadeAlpha(float alpha) {
+        this.fadeAlpha = Math.max(0f, Math.min(1f, alpha));
+    }
+
+    public float getFadeAlpha() { return fadeAlpha; }
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -26,9 +36,13 @@ public class GamePanel extends JPanel {
             g2.scale(vp.scale(), vp.scale());
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                                 RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-            renderer.render(g2, GameObject.sortByZ());
+            renderer.render(g2, GameObject.sortByZ(), camera.getPosition());
         } finally {
             g2.dispose();
+        }
+        if (fadeAlpha > 0f) {
+            g2.setColor(new Color(0f, 0f, 0f, fadeAlpha));
+            g2.fillRect(0, 0, getWidth(), getHeight());
         }
     }
 }
