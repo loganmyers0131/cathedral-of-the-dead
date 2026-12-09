@@ -3,7 +3,7 @@ import javax.swing.Timer;
 public final class Game {
     private enum State { PLAYING, FADING_OUT, FADING_IN }
 
-    private static final float FADE_SPEED = 4f;
+    private static final float FADE_SPEED = 2f;
 
     private final GamePanel panel = new GamePanel();
     private final Timer timer = new Timer(16, e -> tick());
@@ -84,16 +84,17 @@ public final class Game {
         GameObject.clearAll();
         RoomData room = RoomLoader.load(id);
         RoomLoader.build(room);
+        currentRoom = room;
+
+        Door arrival = null;
         if (doorId >= 0) {
             for (GameObject obj : GameObject.all()) {
-                if (obj instanceof Door door && door.id() == doorId) {
-                    player.enterRoom(door.arrivalSpawn(player.getSize()));
-                    currentRoom = room;
-                    return;
+                if (obj instanceof Door door && door.id() == doorId
+                        && (arrival == null || door.getPosition().y() > arrival.getPosition().y())) {
+                    arrival = door;
                 }
             }
         }
-        player.enterRoom(room.spawn());
-        currentRoom = room;
+        player.enterRoom(arrival != null ? arrival.arrivalSpawn(player.getSize()) : room.spawn());
     }
 }

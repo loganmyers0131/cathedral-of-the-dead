@@ -36,13 +36,18 @@ public class GamePanel extends JPanel {
             g2.scale(vp.scale(), vp.scale());
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
                                 RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-            renderer.render(g2, GameObject.sortByZ(), camera.getPosition());
+            Graphics2D world = (Graphics2D) g2.create();
+            try {
+                renderer.render(world, GameObject.sortByZ(), camera.getPosition());
+            } finally {
+                world.dispose();
+            }
+            if (fadeAlpha > 0f) {
+                g2.setColor(new Color(0f, 0f, 0f, fadeAlpha));
+                g2.fillRect(0, 0, Viewport.WIDTH, Viewport.HEIGHT);
+            }
         } finally {
             g2.dispose();
-        }
-        if (fadeAlpha > 0f) {
-            g2.setColor(new Color(0f, 0f, 0f, fadeAlpha));
-            g2.fillRect(0, 0, getWidth(), getHeight());
         }
     }
 }
