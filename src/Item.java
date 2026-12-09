@@ -1,0 +1,3 @@
+public enum Item {
+    CROSSBOW, LEATHER_ARMOR, CHAINMAIL_ARMOR, BLOOD_FLASK
+}

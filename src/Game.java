@@ -19,6 +19,7 @@ public final class Game {
 
     public void start() {
         player = new Player(Sprite.load("/sprites/test-player.png"));
+        player.getInventory().add(Item.CROSSBOW); // REMOVE LATER
         world = World.load();
         panel.addKeyListener(input);
         loadRoom("start", -1);
@@ -34,7 +35,7 @@ public final class Game {
 
         switch (state) {
             case PLAYING -> {
-                player.update(input);
+                player.update(input, dt);
                 Physics.step(dt);
                 Door entered = checkDoors();
                 if (entered != null) beginTransition(entered);

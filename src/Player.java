@@ -6,11 +6,14 @@ public class Player {
     private static final double JUMP_SPEED = 400;
     private static final int MAX_HEALTH = 100;
     private static final int MAX_BLOOD = 100;
+    private static final double MUZZLE_Y = 10;
 
     private final Sprite sprite;
     private GameObject gameObject;
     private PhysicsBody body;
 
+    private final Inventory inventory = new Inventory();
+    private final Crossbow crossbow = new Crossbow();
     private int health = MAX_HEALTH;
     private int blood = 0;
     private int facing = 1; // 1 is right -1 is left
@@ -27,8 +30,13 @@ public class Player {
         gameObject.setSprite(sprite);
     }
 
-    public void update(InputManager input) {
-        int dir = (input.isDown(KeyEvent.VK_D) ? 1 : 0) - (input.isDown(KeyEvent.VK_A) ? 1 : 0);
+    public void update(InputManager input, double dt) {
+        boolean up = input.isDown(KeyEvent.VK_W);
+        boolean down = input.isDown(KeyEvent.VK_S);
+        boolean left = input.isDown(KeyEvent.VK_A);
+        boolean right = input.isDown(KeyEvent.VK_D);
+
+        int dir = (right ? 1 : 0) - (left ? 1 : 0);
         if (dir != 0) facing = dir;
 
         double vy = body.getVelocity().y();
@@ -36,18 +44,31 @@ public class Player {
             vy = -JUMP_SPEED;
         }
         body.setVelocity(new Vector2(dir * MOVE_SPEED, vy));
+
+        crossbow.update(dt);
+        if (input.isDown(KeyEvent.VK_J) && inventory.has(Item.CROSSBOW)) {
+            boolean crouching = down && body.isGrounded();
+            Vector2 muzzle = gameObject.getPosition().add(new Vector2(SIZE.x() / 2, MUZZLE_Y));
+            crossbow.fire(muzzle, direction(up, down, left, right, crouching, facing));
+        }
     }
 
     public GameObject getGameObject() { return gameObject; }
     public Vector2 getSize() { return SIZE; }
     public Vector2 getCenter() { return gameObject.getPosition().add(SIZE.scale(0.5)); }
+    public Inventory getInventory() { return inventory; }
     public int getHealth() { return health; }
     public int getBlood() { return blood; }
     public int getFacing() { return facing; }
     public boolean isDead() { return health <= 0; }
 
+    public Crossbow getCrossbow() { return crossbow; }
+
     public void damage(int amount) {
-        health = Math.max(0, health - amount);
+        int reduced = amount;
+        if (inventory.has(Item.LEATHER_ARMOR)) reduced = (reduced + 1) / 2;
+        if (inventory.has(Item.CHAINMAIL_ARMOR)) reduced = (reduced + 1) / 2;
+        health = Math.max(0, health - reduced);
     }
 
     public void heal(int amount) {
@@ -60,5 +81,13 @@ public class Player {
 
     public void addBlood(int amount) {
         blood = Math.min(MAX_BLOOD, blood + amount);
+    }
+
+    public static Vector2 direction(boolean up, boolean down, boolean left, boolean right, boolean crouching, int facing) {
+        if (crouching) return new Vector2(facing, 0);
+        int ax = (right ? 1 : 0) - (left ? 1 : 0);
+        int ay = (down ? 1 : 0) - (up ? 1 : 0);
+        if (ax == 0 && ay == 0) return new Vector2(facing, 0);
+        return new Vector2(ax, ay).normalize();
     }
 }
