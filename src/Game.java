@@ -1,3 +1,5 @@
+import java.util.List;
+
 import javax.swing.Timer;
 
 public final class Game {
@@ -36,7 +38,12 @@ public final class Game {
         switch (state) {
             case PLAYING -> {
                 player.update(input, dt);
+                Vector2 playerCenter = player.getCenter();
+                for (GameObject obj : GameObject.all()) {
+                    if (obj instanceof Enemy enemy) enemy.update(playerCenter, dt);
+                }
                 Physics.step(dt);
+                checkBoltCollisions();
                 Door entered = checkDoors();
                 if (entered != null) beginTransition(entered);
             }
@@ -81,7 +88,28 @@ public final class Game {
         state = State.FADING_OUT;
     }
 
+    private void checkBoltCollisions() {
+        List<Bolt> bolts = player.getCrossbow().getBolts();
+        List<Enemy> enemies = GameObject.all().stream()
+            .filter(obj -> obj instanceof Enemy)
+            .map(obj -> (Enemy) obj)
+            .toList();
+        for (Bolt bolt : bolts) {
+            if (!bolt.getGameObject().hasCollider()) continue;
+            BoxCollider boltBox = bolt.getGameObject().getWorldCollider();
+            for (Enemy enemy : enemies) {
+                if (enemy.isDead() || !enemy.hasCollider()) continue;
+                if (boltBox.intersects(enemy.getWorldCollider())) {
+                    enemy.damage(10);
+                    bolt.destroy();
+                    break;
+                }
+            }
+        }
+    }
+
     private void loadRoom(String id, int doorId) {
+        player.getCrossbow().clear();
         GameObject.clearAll();
         RoomData room = RoomLoader.load(id);
         RoomLoader.build(room);

@@ -45,3 +45,9 @@ Prompt: Add doors to the game. A door is a non-solid GameObject with a collider,
 Diff: DoorEdge.java (+10, -5), Door.java (+86, -0), World.java (+57, -0), RoomData.java (+5, -1), RoomLoader.java (+28, -9), InputManager.java (+12, -0), GamePanel.java (+11, -0), Player.java (+1, -0), Game.java (+65, -5), World.txt (+1, -0), WorldTest.java (+17, -0), DoorTest.java (+47, -2). Many of the edited files have additional lines just to expose or update states. Doors and World are new and RoomLoader was changed to include the new objects.
 Decision: Save (Except for the rooms)
 Reason: After creating rooms (which the model couldn't grasp) and running the program the rooms connected correctly and so far the tests both visually and programmatically work. There was a small bug with the fade not working, but I went in and fixed it manually.
+
+### Task 6: Adding a zombie enemy that can kill you
+Prompt: Add a zombie enemy along with a enemy type whether that be a class or something similar that all enemies can share some features. The zombie should simply spawn using a 'Z' on the room parser/loader and should walk towards the player as soon as it is within a certain distance of the player, when it gets shot it should stop moving temporarily and take damage. It can die if it drops below 0 health. Make sure to take into account the whole project scrope to understand how a zombie enemy may fit in.
+Diff: 
+Decision: 
+Reason: 

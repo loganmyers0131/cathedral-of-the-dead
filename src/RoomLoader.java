@@ -19,6 +19,7 @@ public final class RoomLoader {
         char[][] tiles = new char[height][];
         Vector2 spawn = null;
         List<RoomData.DoorSpec> doors = new ArrayList<>();
+        List<RoomData.EnemySpec> enemies = new ArrayList<>();
         for (int row = 0; row < height; row++) {
             String line = lines.get(row);
             if (line.length() != width)
@@ -32,11 +33,17 @@ public final class RoomLoader {
                 } else if (c >= '1' && c <= '9') {
                     doors.add(new RoomData.DoorSpec(c - '0',
                         new Vector2(col * TILE, row * TILE), edgeOf(col, width)));
+                } else if (c == 'Z') {
+                    enemies.add(new RoomData.EnemySpec('Z',
+                        new Vector2(col * TILE, (row + 1) * TILE - 32)));
+                } else if (c == 'B') {
+                    enemies.add(new RoomData.EnemySpec('B',
+                        new Vector2(col * TILE, row * TILE)));
                 }
             }
         }
         if (spawn == null) throw new IllegalArgumentException(id + ": no spawn 'P'");
-        return new RoomData(id, tiles, spawn, doors);
+        return new RoomData(id, tiles, spawn, doors, enemies);
     }
 
     public static DoorEdge edgeOf(int col, int width) {
@@ -71,6 +78,10 @@ public final class RoomLoader {
         }
         for (RoomData.DoorSpec spec : room.doors()) {
             new Door(spec.position(), spec.id(), spec.edge());
+        }
+        for (RoomData.EnemySpec spec : room.enemies()) {
+            if (spec.type() == 'Z') new Zombie(spec.position());
+            else if (spec.type() == 'B') new Bat(spec.position());
         }
     }
 
