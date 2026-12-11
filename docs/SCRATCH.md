@@ -48,6 +48,12 @@ Reason: After creating rooms (which the model couldn't grasp) and running the pr
 
 ### Task 6: Adding a zombie enemy that can kill you
 Prompt: Add a zombie enemy along with a enemy type whether that be a class or something similar that all enemies can share some features. The zombie should simply spawn using a 'Z' on the room parser/loader and should walk towards the player as soon as it is within a certain distance of the player, when it gets shot it should stop moving temporarily and take damage. It can die if it drops below 0 health. Make sure to take into account the whole project scrope to understand how a zombie enemy may fit in.
+Diff: Added an enemy class and a zombie class. Modified the room parser to include 'Z' and spawns a zombie there.
+Decision: Keep
+Reason: The implementation looked clean and it was fairly simple. The zombie follows the player and can die. It also freezes temporarily when taking damage.
+
+### Task 7: 
+Prompt: Create a game over screen when the player isDead(), this should be a black screen with GAME OVER text and a RESTART and QUIT button. Restart will eventually load from the latest save, but for now just restart the game loop from the first room. The quit button should exit the program for now. Add a delay value after the player dies so down the line an animation can be added, but keep it at 0 for now.
 Diff: 
-Decision: 
+Decision: Save
 Reason: 

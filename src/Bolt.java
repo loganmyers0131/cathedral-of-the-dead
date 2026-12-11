@@ -2,12 +2,14 @@ import java.awt.Color;
 
 public class Bolt {
     private static final double SPEED = 300;
-    private static final double RANGE = 240;
+    private static final double RANGE = 300;
     private static final double SIZE = 4;
 
     private final GameObject gameObject;
     private final PhysicsBody body = new PhysicsBody();
     private final Vector2 start;
+    
+    private boolean spent;
 
     public Bolt(Vector2 origin, Vector2 direction) {
         if (direction.magnitude() == 0)
@@ -22,6 +24,7 @@ public class Bolt {
     }
 
     public boolean update() {
+        if (spent) return false;
         boolean hitWall = body.isGrounded() || body.isTouchingCeiling() || body.isTouchingLeft() || body.isTouchingRight();
         boolean outOfRange = Vector2.distance(start, gameObject.getPosition()) >= RANGE;
         if (hitWall || outOfRange) {
@@ -31,7 +34,13 @@ public class Bolt {
         return true;
     }
 
+    public void hit() {
+        spent = true;
+        gameObject.destroy();
+    }
+
     public GameObject getGameObject() { return gameObject; }
+    public boolean isSpent() { return spent; }
     public void destroy() { gameObject.destroy(); }
 
 }

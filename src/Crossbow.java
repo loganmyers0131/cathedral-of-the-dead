@@ -20,7 +20,7 @@ public final class Crossbow {
 
     public int activeBolts() { return bolts.size(); }
 
-    public List<Bolt> getBolts() { return bolts; }
+    public List<Bolt> getBolts() { return List.copyOf(bolts); }
 
     public void clear() {
         for (Bolt bolt : bolts) bolt.destroy();

@@ -3,6 +3,7 @@ import java.awt.Color;
 public class Zombie extends Enemy {
     private static final Vector2 SIZE = new Vector2(16, 32);
     private static final int MAX_HEALTH = 40;
+    private static final int CONTACT_DAMAGE = 10;
     private static final double MOVE_SPEED = 50;
     private static final double AGGRO_RANGE = 200;
     private static final double STUN_DURATION = 0.5;
@@ -11,7 +12,7 @@ public class Zombie extends Enemy {
     private double stunTimer;
 
     public Zombie(Vector2 position) {
-        super(position, MAX_HEALTH);
+        super(position, MAX_HEALTH, CONTACT_DAMAGE);
         setCollider(new BoxCollider(Vector2.ZERO, SIZE));
         body = new PhysicsBody();
         setPhysicsBody(body);

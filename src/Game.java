@@ -3,9 +3,10 @@ import java.util.List;
 import javax.swing.Timer;
 
 public final class Game {
-    private enum State { PLAYING, FADING_OUT, FADING_IN }
+    private enum State { PLAYING, FADING_OUT, FADING_IN, DYING, GAME_OVER }
 
     private static final float FADE_SPEED = 2f;
+    private static final double DEATH_DELAY = 0.0;
 
     private final GamePanel panel = new GamePanel();
     private final Timer timer = new Timer(16, e -> tick());
@@ -18,16 +19,32 @@ public final class Game {
     private State state = State.PLAYING;
     private String targetRoomId;
     private int targetDoorId = -1;
+    private double deathTimer;
 
     public void start() {
-        player = new Player(Sprite.load("/sprites/test-player.png"));
-        player.getInventory().add(Item.CROSSBOW); // REMOVE LATER
-        world = World.load();
+        resetGame();
         panel.addKeyListener(input);
-        loadRoom("start", -1);
+        panel.setRestartAction(this::restart);
+        panel.setQuitAction(() -> System.exit(0));
         GameWindow.show("Cathedral of the Dead", panel);
         lastTime = System.nanoTime();
         timer.start();
+    }
+
+    private void resetGame() {
+        player = new Player(Sprite.load("/sprites/test-player.png"));
+        player.getInventory().add(Item.CROSSBOW);
+        world = World.load();
+        panel.setPlayer(player);
+        loadRoom("start", -1);
+    }
+
+    private void restart() {
+        resetGame();
+        panel.setFadeAlpha(0f);
+        panel.setGameOverVisible(false);
+        input.setLocked(false);
+        state = State.PLAYING;
     }
 
     private void tick() {
@@ -44,8 +61,23 @@ public final class Game {
                 }
                 Physics.step(dt);
                 checkBoltCollisions();
+                checkEnemyContact();
                 Door entered = checkDoors();
                 if (entered != null) beginTransition(entered);
+                if (player.isDead()) {
+                    deathTimer = DEATH_DELAY;
+                    state = State.DYING;
+                }
+            }
+            case DYING -> {
+                deathTimer -= dt;
+                if (deathTimer <= 0) {
+                    input.setLocked(true);
+                    panel.setGameOverVisible(true);
+                    state = State.GAME_OVER;
+                }
+            }
+            case GAME_OVER -> {
             }
             case FADING_OUT -> {
                 panel.setFadeAlpha(panel.getFadeAlpha() + (float) dt * FADE_SPEED);
@@ -95,16 +127,25 @@ public final class Game {
             .map(obj -> (Enemy) obj)
             .toList();
         for (Bolt bolt : bolts) {
-            if (!bolt.getGameObject().hasCollider()) continue;
+            if (bolt.isSpent() || !bolt.getGameObject().hasCollider()) continue;
             BoxCollider boltBox = bolt.getGameObject().getWorldCollider();
             for (Enemy enemy : enemies) {
                 if (enemy.isDead() || !enemy.hasCollider()) continue;
                 if (boltBox.intersects(enemy.getWorldCollider())) {
                     enemy.damage(10);
-                    bolt.destroy();
+                    bolt.hit();
                     break;
                 }
             }
+        }
+    }
+
+    private void checkEnemyContact() {
+        BoxCollider playerBox = player.getGameObject().getWorldCollider();
+        for (GameObject obj : GameObject.all()) {
+            if (obj instanceof Enemy enemy && !enemy.isDead() && enemy.hasCollider()
+                &&playerBox.intersects(enemy.getWorldCollider())) 
+            if (player.takeHit(enemy.getContactDamage(), enemy.getWorldCollider().center())) break;
         }
     }
 

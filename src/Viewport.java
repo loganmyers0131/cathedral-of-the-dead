@@ -1,5 +1,5 @@
 public record Viewport(int offsetX, int offsetY, double scale) {
-    public static final int WIDTH = 640, HEIGHT = 480;
+    public static final int WIDTH = 320, HEIGHT = 249;
 
     public static Viewport fit(int panelW, int panelH) {
         double scale = Math.min((double) panelW / WIDTH, (double) panelH / HEIGHT);

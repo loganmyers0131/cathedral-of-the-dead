@@ -7,6 +7,13 @@ public class Player {
     private static final int MAX_HEALTH = 100;
     private static final int MAX_BLOOD = 100;
     private static final double MUZZLE_Y = 10;
+    private static final double INVULN_TIME = 1.0;
+    private static final double KNOCKBACK_TIME = 0.2;
+    private static final double KNOCKBACK_SPEED_X = 160;
+    private static final double KNOCKBACK_SPEED_Y = 180;
+
+    private double invulnTimer;
+    private double knockbackTimer;
 
     private final Sprite sprite;
     private GameObject gameObject;
@@ -31,6 +38,13 @@ public class Player {
     }
 
     public void update(InputManager input, double dt) {
+        invulnTimer = Math.max(0, invulnTimer - dt);
+        knockbackTimer = Math.max(0, knockbackTimer - dt);
+
+        boolean visible = invulnTimer <= 0 || ((int) (invulnTimer * 10) % 2 == 0);
+        if (visible && !gameObject.hasSprite()) gameObject.setSprite(sprite);
+        else if (!visible && gameObject.hasSprite()) gameObject.clearSprite();
+
         boolean up = input.isDown(KeyEvent.VK_W);
         boolean down = input.isDown(KeyEvent.VK_S);
         boolean left = input.isDown(KeyEvent.VK_A);
@@ -39,11 +53,13 @@ public class Player {
         int dir = (right ? 1 : 0) - (left ? 1 : 0);
         if (dir != 0) facing = dir;
 
-        double vy = body.getVelocity().y();
-        if (input.wasPressed(KeyEvent.VK_SPACE) && body.isGrounded()) {
-            vy = -JUMP_SPEED;
+        if (knockbackTimer <= 0) {
+            double vy = body.getVelocity().y();
+            if (input.wasPressed(KeyEvent.VK_SPACE) && body.isGrounded()) {
+                vy = -JUMP_SPEED;
+            }
+            body.setVelocity(new Vector2(dir * MOVE_SPEED, vy));
         }
-        body.setVelocity(new Vector2(dir * MOVE_SPEED, vy));
 
         crossbow.update(dt);
         if (input.isDown(KeyEvent.VK_J) && inventory.has(Item.CROSSBOW)) {
@@ -58,7 +74,9 @@ public class Player {
     public Vector2 getCenter() { return gameObject.getPosition().add(SIZE.scale(0.5)); }
     public Inventory getInventory() { return inventory; }
     public int getHealth() { return health; }
+    public int getMaxHealth() { return MAX_HEALTH; }
     public int getBlood() { return blood; }
+    public int getMaxBlood() { return MAX_BLOOD; }
     public int getFacing() { return facing; }
     public boolean isDead() { return health <= 0; }
 
@@ -69,6 +87,16 @@ public class Player {
         if (inventory.has(Item.LEATHER_ARMOR)) reduced = (reduced + 1) / 2;
         if (inventory.has(Item.CHAINMAIL_ARMOR)) reduced = (reduced + 1) / 2;
         health = Math.max(0, health - reduced);
+    }
+
+    public boolean takeHit(int amount, Vector2 sourceCenter) {
+        if (invulnTimer > 0 || isDead()) return false;
+        damage(amount);
+        invulnTimer = INVULN_TIME;
+        knockbackTimer = KNOCKBACK_TIME;
+        double away = getCenter().x() >= sourceCenter.x() ? 1 : -1;
+        body.setVelocity(new Vector2(away * KNOCKBACK_SPEED_X, -KNOCKBACK_SPEED_Y));
+        return true;
     }
 
     public void heal(int amount) {
