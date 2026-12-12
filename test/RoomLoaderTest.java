@@ -114,4 +114,33 @@ public class RoomLoaderTest {
         RoomLoader.build(RoomLoader.parse("t", List.of("..", "P.")));
         assertTrue(GameObject.all().isEmpty());
     }
+
+    @Test
+    void floorTilesAreNonSolidBackgroundSprites() {
+        RoomData room = RoomLoader.parse("t", List.of("%%", "P%"));
+        RoomLoader.build(room);
+        // 2 floor objects from row 0 + 1 floor from row 1 = 3 floors, no walls
+        assertEquals(3, GameObject.all().size());
+        for (GameObject obj : GameObject.all()) {
+            assertFalse(obj.isSolid());
+            assertTrue(obj.hasSprite());
+            assertEquals(Layer.BACKGROUND, obj.getLayer());
+        }
+    }
+
+    @Test
+    void wallsAndFloorsBuiltTogether() {
+        RoomData room = RoomLoader.parse("t", List.of("#%", "P%"));
+        RoomLoader.build(room);
+        List<GameObject> objs = GameObject.all();
+        assertEquals(3, objs.size());
+        // first object is the merged wall run on row 0
+        assertEquals(Layer.TILE, objs.get(0).getLayer());
+        assertTrue(objs.get(0).isSolid());
+        // remaining are floors
+        for (int i = 1; i < objs.size(); i++) {
+            assertEquals(Layer.BACKGROUND, objs.get(i).getLayer());
+            assertFalse(objs.get(i).isSolid());
+        }
+    }
 }

@@ -1,4 +1,6 @@
-import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,7 +11,9 @@ import java.util.List;
 
 public final class RoomLoader {
     public static final int TILE = 16;
-    private static final Color TILE_COLOR = new Color(60, 60, 80);
+    private static final String WALL_PATH = "/sprites/WallTile.png";
+    private static final String FLOOR_PATH = "/sprites/FloorTile.png";
+
     private RoomLoader() {}
 
     public static RoomData parse(String id, List<String> lines) {
@@ -63,17 +67,27 @@ public final class RoomLoader {
     }
 
     public static void build(RoomData room) {
+        Image wallImage = Sprite.load(WALL_PATH).getImage();
+        Sprite floorSprite = Sprite.load(FLOOR_PATH);
         for (int row = 0; row < room.tiles().length; row++) {
             int col = 0;
             while (col < room.tiles()[row].length) {
-                if (!isSolid(room.tiles()[row][col])) { col++; continue; }
-                int start = col;
-                while (col < room.tiles()[row].length && isSolid(room.tiles()[row][col])) col++;
-                int w = (col - start) * TILE;
-                GameObject tile = new GameObject(new Vector2(start * TILE, row * TILE), Layer.TILE);
-                tile.setSprite(new Sprite(TILE_COLOR, w, TILE));
-                tile.setCollider(new BoxCollider(0, 0, w, TILE));
-                tile.setSolid(true);
+                char c = room.tiles()[row][col];
+                if (isWall(c)) {
+                    int start = col;
+                    while (col < room.tiles()[row].length && isWall(room.tiles()[row][col])) col++;
+                    int w = (col - start) * TILE;
+                    GameObject tile = new GameObject(new Vector2(start * TILE, row * TILE), Layer.TILE);
+                    tile.setSprite(tiled(wallImage, w, TILE));
+                    tile.setCollider(new BoxCollider(0, 0, w, TILE));
+                    tile.setSolid(true);
+                } else if (isFloor(c)) {
+                    GameObject floor = new GameObject(new Vector2(col * TILE, row * TILE), Layer.BACKGROUND);
+                    floor.setSprite(new Sprite(floorSprite.getImage(), TILE, TILE));
+                    col++;
+                } else {
+                    col++;
+                }
             }
         }
         for (RoomData.DoorSpec spec : room.doors()) {
@@ -85,5 +99,18 @@ public final class RoomLoader {
         }
     }
 
-    private static boolean isSolid(char c) { return c == '#'; }
+    /** Builds a sprite that repeats a single tile image across a merged horizontal run. */
+    private static Sprite tiled(Image tile, int width, int height) {
+        BufferedImage out = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = out.createGraphics();
+        for (int x = 0; x < width; x += TILE) {
+            g.drawImage(tile, x, 0, TILE, height, null);
+        }
+        g.dispose();
+        return new Sprite(out);
+    }
+
+    private static boolean isWall(char c) { return c == '#'; }
+    private static boolean isFloor(char c) { return c == '%'; }
+    private static boolean isSolid(char c) { return isWall(c); }
 }

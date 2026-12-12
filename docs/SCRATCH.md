@@ -52,7 +52,7 @@ Diff: Added an enemy class and a zombie class. Modified the room parser to inclu
 Decision: Keep
 Reason: The implementation looked clean and it was fairly simple. The zombie follows the player and can die. It also freezes temporarily when taking damage.
 
-### Task 7: 
+### Task 7: Game over screen
 Prompt: Create a game over screen when the player isDead(), this should be a black screen with GAME OVER text and a RESTART and QUIT button. Restart will eventually load from the latest save, but for now just restart the game loop from the first room. The quit button should exit the program for now. Add a delay value after the player dies so down the line an animation can be added, but keep it at 0 for now.
 Diff: GamePanel.java (+88, -1) and Game.java (+36, -6)
 Decision: Save
