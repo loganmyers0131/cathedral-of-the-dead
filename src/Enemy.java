@@ -22,5 +22,5 @@ public abstract class Enemy extends GameObject {
     public int getMaxHealth() { return maxHealth; }
     public int getContactDamage() { return contactDamage; }
 
-    public abstract void update(Vector2 playerCenter, double dt);
+    public abstract void update(Player player, double dt);
 }

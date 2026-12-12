@@ -15,7 +15,7 @@ public class Player {
     private double invulnTimer;
     private double knockbackTimer;
 
-    private final Sprite sprite;
+    private final Animation walk;
     private GameObject gameObject;
     private PhysicsBody body;
 
@@ -25,8 +25,12 @@ public class Player {
     private int blood = 0;
     private int facing = 1; // 1 is right -1 is left
 
+    public Player(Animation walk) {
+        this.walk = walk;
+    }
+
     public Player(Sprite sprite) {
-        this.sprite = sprite;
+        this(Animation.single(sprite));
     }
 
     public void enterRoom(Vector2 spawn) {
@@ -34,7 +38,7 @@ public class Player {
         gameObject.setCollider(new BoxCollider(Vector2.ZERO, SIZE));
         body = new PhysicsBody();
         gameObject.setPhysicsBody(body);
-        gameObject.setSprite(sprite);
+        gameObject.setSprite(walk.idle(facing));
     }
 
     public void update(InputManager input, double dt) {
@@ -42,8 +46,6 @@ public class Player {
         knockbackTimer = Math.max(0, knockbackTimer - dt);
 
         boolean visible = invulnTimer <= 0 || ((int) (invulnTimer * 10) % 2 == 0);
-        if (visible && !gameObject.hasSprite()) gameObject.setSprite(sprite);
-        else if (!visible && gameObject.hasSprite()) gameObject.clearSprite();
 
         boolean up = input.isDown(KeyEvent.VK_W);
         boolean down = input.isDown(KeyEvent.VK_S);
@@ -67,6 +69,8 @@ public class Player {
             Vector2 muzzle = gameObject.getPosition().add(new Vector2(SIZE.x() / 2, MUZZLE_Y));
             crossbow.fire(muzzle, direction(up, down, left, right, crouching, facing));
         }
+
+        updateSprite(dir != 0 && knockbackTimer <= 0, visible, dt);
     }
 
     public GameObject getGameObject() { return gameObject; }
@@ -117,5 +121,20 @@ public class Player {
         int ay = (down ? 1 : 0) - (up ? 1 : 0);
         if (ax == 0 && ay == 0) return new Vector2(facing, 0);
         return new Vector2(ax, ay).normalize();
+    }
+
+    private void updateSprite(boolean walking, boolean visible, double dt) {
+        Sprite frame;
+        if (!body.isGrounded()) {
+            frame = walk.pose(2, facing);
+        } else if (walking) {
+            walk.update(dt);
+            frame = walk.current(facing);
+        } else {
+            walk.reset();
+            frame = walk.idle(facing);
+        }
+        if (visible) gameObject.setSprite(frame);
+        else gameObject.clearSprite();
     }
 }

@@ -1,6 +1,7 @@
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -61,5 +62,29 @@ public class Sprite {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    public static Sprite[] loadFrames(String resourcePath, int frameWidth) {
+        BufferedImage sheet = (BufferedImage) load(resourcePath).getImage();
+        if (sheet.getWidth() % frameWidth != 0)
+            throw new IllegalArgumentException(resourcePath + ": width " + sheet.getWidth()
+                + " is not a multiple of the frame width " + frameWidth);
+        int count = sheet.getWidth() / frameWidth;
+        Sprite[] frames = new Sprite[count];
+        for (int i = 0; i < count; i++) {
+            frames[i] = new Sprite(sheet.getSubimage(i * frameWidth, 0, frameWidth, sheet.getHeight()));
+        }
+        return frames;
+    }
+
+    public Sprite flipped() {
+        if (image == null) return this;   // a plain colored rectangle looks the same flipped
+        int w = image.getWidth(null);
+        int h = image.getHeight(null);
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = out.createGraphics();
+        g.drawImage(image, w, 0, -w, h, null);   // a negative width draws the image mirrored
+        g.dispose();
+        return new Sprite(out);
     }
 }

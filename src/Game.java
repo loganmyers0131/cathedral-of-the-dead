@@ -32,7 +32,7 @@ public final class Game {
     }
 
     private void resetGame() {
-        player = new Player(Sprite.load("/sprites/test-player.png"));
+        player = new Player(Animation.load("/sprites/PlayerWalk.png", 16, new int[] { 0, 1, 2, 1}, 0.12));
         player.getInventory().add(Item.CROSSBOW);
         world = World.load();
         panel.setPlayer(player);
@@ -55,9 +55,8 @@ public final class Game {
         switch (state) {
             case PLAYING -> {
                 player.update(input, dt);
-                Vector2 playerCenter = player.getCenter();
                 for (GameObject obj : GameObject.all()) {
-                    if (obj instanceof Enemy enemy) enemy.update(playerCenter, dt);
+                    if (obj instanceof Enemy enemy) enemy.update(player, dt);
                 }
                 Physics.step(dt);
                 checkBoltCollisions();

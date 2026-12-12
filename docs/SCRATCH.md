@@ -54,6 +54,6 @@ Reason: The implementation looked clean and it was fairly simple. The zombie fol
 
 ### Task 7: 
 Prompt: Create a game over screen when the player isDead(), this should be a black screen with GAME OVER text and a RESTART and QUIT button. Restart will eventually load from the latest save, but for now just restart the game loop from the first room. The quit button should exit the program for now. Add a delay value after the player dies so down the line an animation can be added, but keep it at 0 for now.
-Diff: 
+Diff: GamePanel.java (+88, -1) and Game.java (+36, -6)
 Decision: Save
-Reason: 
+Reason: The gamepanel was modified to have a game over state that handles mouseinput to restart or choose exit, which as of now fulfill their purpose. It also correctly sends the screen when the play loses all of their health.
