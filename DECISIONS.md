@@ -21,6 +21,10 @@ Saving and loading feature which can be accessed from the main menu and at save 
 | 10 | Additional sprites and animations | eyes |
 | 11 | Any additional content I want to add which are stretch features | any |
 
+## Tour
+
+Here is the short tour for the game. The game has 9 rooms each of which can be accessed at any point. The game is very short and all of the features below are readily visible from a short time playing the game. Zombies are in almost every level and bats are past level 3. The animations can also be seen. There are two save rooms, one before the final boss, and one half way through the levels. There are collectible items in rooms along with item pickups which drop from enemies. For the twist a blue stone on a pedestal can be found, when interacting with it with E you will create a save which can be loaded when dying or from the continue button on the main menu.
+
 | Requirement | Where to See It |
 | :---: | :--- |
 | Two Kinds of Opponents | Zombies and Bats, in each level. |
@@ -31,7 +35,7 @@ Saving and loading feature which can be accessed from the main menu and at save 
 
 ## Entries
 
-## Task 1: Creating the Canvas and Rendering a placeholder player.
+## Task 1: Creating the Canvas and Rendering a placeholder player. (rejected DIFF)
 Prompt: Modify the file GamePanel.java to implement a Swing game panel that will render lists of sprites with positions according to a Z-buffer. The panel should have a variable size, but ultimately the game should always render in a 4:3 aspect ratio scaled up to fit in the window.
 Diff: Only modified GamePanel.java (+231 -5), created methods for managing sprites in a list, a Sprite class, and a self contained main method for testing.
 Decision: Save
