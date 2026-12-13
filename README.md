@@ -9,12 +9,17 @@ A Metroid-style 2D platformer in Java Swing. Explore a mansion and fight the und
 
 ## Compile and run
 
+```bash
+javac -cp junit-platform-console-standalone-1.14.3.jar *.java
 java Main.java
+```
 
 ## Run the tests
 
+```bash
 javac -cp junit-platform-console-standalone-1.14.3.jar *.java
 java -jar junit-platform-console-standalone-1.14.3.jar execute -cp . --scan-class-path
+```
 
 ## Controls
 
