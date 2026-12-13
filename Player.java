@@ -1,4 +1,6 @@
 import java.awt.event.KeyEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Player {
     private static final Vector2 SIZE = new Vector2(16, 32);
@@ -21,6 +23,7 @@ public class Player {
 
     private final Inventory inventory = new Inventory();
     private final Crossbow crossbow = new Crossbow();
+    private final List<Flask> flasks = new ArrayList<>();
     private int health = MAX_HEALTH;
     private int blood = 0;
     private int facing = 1; // 1 is right -1 is left
@@ -70,6 +73,13 @@ public class Player {
             crossbow.fire(muzzle, direction(up, down, left, right, crouching, facing));
         }
 
+        flasks.removeIf(flask -> !flask.update(dt));
+        if (input.wasPressed(KeyEvent.VK_K) && inventory.has(Item.BLOOD_FLASK) && blood >= MAX_BLOOD) {
+            blood = 0;
+            Vector2 muzzle = gameObject.getPosition().add(new Vector2(SIZE.x() / 2, MUZZLE_Y));
+            flasks.add(new Flask(muzzle, facing));
+        }
+
         updateSprite(dir != 0 && knockbackTimer <= 0, visible, dt);
     }
 
@@ -85,6 +95,20 @@ public class Player {
     public boolean isDead() { return health <= 0; }
 
     public Crossbow getCrossbow() { return crossbow; }
+    public List<Flask> getFlasks() { return List.copyOf(flasks); }
+
+    public void clearFlasks() {
+        for (Flask flask : flasks) flask.destroy();
+        flasks.clear();
+    }
+
+    public void setHealth(int health) {
+        this.health = Math.max(0, Math.min(MAX_HEALTH, health));
+    }
+
+    public void setBlood(int blood) {
+        this.blood = Math.max(0, Math.min(MAX_BLOOD, blood));
+    }
 
     public void damage(int amount) {
         int reduced = amount;

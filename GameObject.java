@@ -10,6 +10,7 @@ public class GameObject {
     private BoxCollider collider;
     private PhysicsBody physicsBody;
     private boolean solid;
+    private boolean oneWay;
     private Sprite sprite;
     private Vector2 spriteOffset;
     private Layer layer;
@@ -83,6 +84,8 @@ public class GameObject {
 
     public void setSolid(boolean solid) { this.solid = solid; }
 
+    public void setOneWay(boolean oneWay) { this.oneWay = oneWay; }
+
     public void setSprite(Sprite sprite) {
         setSprite(sprite, Vector2.ZERO);
     }
@@ -107,7 +110,6 @@ public class GameObject {
         } else {
             throw new IllegalArgumentException("Z Offset values can only be within the range -49 <= Z <= 49");
         }
-        
     }
 
     // States
@@ -121,6 +123,10 @@ public class GameObject {
 
     public boolean isSolid() {
         return solid;
+    }
+
+    public boolean isOneWay() {
+        return oneWay;
     }
 
     public boolean hasSprite() {

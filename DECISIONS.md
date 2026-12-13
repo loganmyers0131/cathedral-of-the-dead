@@ -1,4 +1,35 @@
-Worked on Player.java, PlayerData.java, Vector2.java, BoxCollider.java before any prompting.
+
+# DECISIONS
+Logan Myers
+
+I will not be using the starter code for this project.
+
+## Extra Feature
+Saving and loading feature which can be accessed from the main menu and at save points on the map. Saving and loading for this game will keep track of player state and location and will be restricted to specific rooms which should be easy to implement. Saving would also restore health and will function as a safe room. Testing for saving will mean testing that the save file is correctly formatted and can be read when loading and visually that the states match when loading a save.
+
+| # | Step | Oracle |
+| :---: | :--- | :---: |
+| 1 | Visible player with movement and jumping | eyes |
+| 2 | Collision and platforms | test |
+| 3 | Shooting | test, eyes |
+| 4 | Enemy and player health | test, eyes |
+| 5 | Title screen, HUD, win and lose screen | run, eyes |
+| 6 | Room transitions and the second enemy | eyes, run, test |
+| 7 | Boss room and boss, win condition | eyes, run |
+| 8 | Saving room with save to file | test |
+| 9 | Loading a saved file | test, run |
+| 10 | Additional sprites and animations | eyes |
+| 11 | Any additional content I want to add which are stretch features | any |
+
+| Requirement | Where to See It |
+| :---: | :--- |
+| Two Kinds of Opponents | Zombies and Bats, in each level. |
+| Three Kinds of Things in the World | Platforms which you can jump up to, but not pass down through, healing items which can drop from enemies, leather armor in the first item room. |
+| Three Stages | Will include many rooms connected by doorways, each could be contextualized as a "level." |
+| Animation | Player has walking animations. Zombies also have walking animations. Bats have flying animations. |
+| Twist | Saving and loading mechanics at safe rooms. |
+
+## Entries
 
 ## Task 1: Creating the Canvas and Rendering a placeholder player.
 Prompt: Modify the file GamePanel.java to implement a Swing game panel that will render lists of sprites with positions according to a Z-buffer. The panel should have a variable size, but ultimately the game should always render in a 4:3 aspect ratio scaled up to fit in the window.
@@ -15,12 +46,6 @@ Prompt: By Objects I meant Java Objects. These objects include the Sprite class.
 Diff: Created Sprite.java (+70 -0), shortly after removed the old code from GamePanel.java. The file contains 1:1 the code from GamePanel.java
 Decision: Save
 Reason: The previously working sprite class now extracted provided consistent results from the last implementation. The diff of Sprite.java matched the loss in GamePanel.java and looking inside GamePanel.java the Sprite class was removed.
-
-### Written without prompting
-Started writing a GameObject.java class which is a general class which can retrieve sprites for many types of gameObject.
-Wrote an enum called layers which tracks GameObject layers and stores a default Z value.
-Finished writing GameObject which involved completely changing how Colliders and Sprites are stored and interacted with.
-I removed the test main method after writing my own version in main.
 
 ## Task 2: Update the gamePanel to fit the new implementation of Sprite.java and GameObject.java
 Prompt: Modify the gamePanel class to accomidate the new Sprite.java and GameObject.java classes. Also in Main.java create a small test scene that shows the test-player.png somewhere on the screen. Also fix the test cases in GameObjectTest for the changes in the sprite class.
@@ -57,3 +82,12 @@ Prompt: Create a game over screen when the player isDead(), this should be a bla
 Diff: GamePanel.java (+88, -1) and Game.java (+36, -6)
 Decision: Save
 Reason: The gamepanel was modified to have a game over state that handles mouseinput to restart or choose exit, which as of now fulfill their purpose. It also correctly sends the screen when the play loses all of their health.
+
+## Task 8: Add saving and loading
+Prompt: Add saving and loading. This should record the player state into some kind of file which can be loaded from in the main menu and at save stones, or when you die in order to restore the state to the last saved time. There should only be 1 save slot so continue button and dying should both continue from the last saved state. If there isn't one it should restart from the base game state.
+Diff: Made the SaveData.java file and edited Player.java, Game.java, and GamePanel.java to integrate with the current systems and a test file SaveDataTest.java
+Decision: Save
+Reason: It correctly wired the saving and loading systems into the start screen and the save stones. After testing by saving and dying it restarted from the correct game state. Saving closing the game and pressing continue also worked. 
+
+# Note
+Many of the prompts where very complicated and required refining my prompt, but I only included one of these otherwise this file would be very long.

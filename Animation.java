@@ -57,4 +57,10 @@ public final class Animation {
     private Sprite pick(int frame, int facing) {
         return facing >= 0 ? right[frame] : left[frame];
     }
+
+    public Animation scaled(int factor) {
+        Sprite[] frames = new Sprite[right.length];
+        for (int i = 0; i < right.length; i++) frames[i] = right[i].scaled(factor);
+        return new Animation(frames, sequence, frameTime);
+    }
 }

@@ -1,2 +1,0 @@
-start: 1 hall: 1
-start: 2 hall: 2

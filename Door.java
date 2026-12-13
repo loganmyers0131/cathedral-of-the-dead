@@ -1,8 +1,4 @@
-import java.awt.Color;
-
 public class Door extends GameObject {
-    private static final Color DOOR_COLOR = new Color(120, 80, 40);
-
     private final int id;
     private final DoorEdge edge;
 
@@ -12,7 +8,6 @@ public class Door extends GameObject {
         this.edge = edge;
         setCollider(new BoxCollider(Vector2.ZERO, new Vector2(RoomLoader.TILE, RoomLoader.TILE)));
         setSolid(false);
-        setSprite(new Sprite(DOOR_COLOR, RoomLoader.TILE, RoomLoader.TILE));
     }
 
     public int id() { return id; }

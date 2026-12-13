@@ -12,20 +12,21 @@ public class Physics {
         dt = Math.min(dt, MAX_DT);
         List<GameObject> all = GameObject.all();
         List<BoxCollider> solids = new ArrayList<>();
+        List<BoxCollider> oneWays = new ArrayList<>();
         for (GameObject o : all) {
-            if (o.hasCollider() && o.isSolid()) {
-                solids.add(o.getWorldCollider());
-            }
+            if (!o.hasCollider()) continue;
+            if (o.isSolid()) solids.add(o.getWorldCollider());
+            else if (o.isOneWay()) oneWays.add(o.getWorldCollider());
         }
 
         for (GameObject o : all) {
             if (o.hasPhysicsBody()) {
-                movePhysicsBody(o, solids, dt);
+                movePhysicsBody(o, solids, oneWays, dt);
             }
         }
     }
 
-    private static void movePhysicsBody(GameObject obj, List<BoxCollider> solids, double dt) {
+    private static void movePhysicsBody(GameObject obj, List<BoxCollider> solids, List<BoxCollider> oneWays, double dt) {
         PhysicsBody physicsBody = obj.getPhysicsBody();
         physicsBody.clearContacts();
         Vector2 d = physicsBody.integrate(dt, GRAVITY);
@@ -50,8 +51,9 @@ public class Physics {
             }
         }
 
-        //Y axis
+        // Y axis
         if (d.y() != 0) {
+            double prevBottom = obj.getWorldCollider().bottom();
             obj.setPosition(obj.getPosition().x(), obj.getPosition().y() + d.y());
             BoxCollider box = obj.getWorldCollider();
             for (BoxCollider s : solids) {
@@ -63,8 +65,18 @@ public class Physics {
                 else physicsBody.setTouchingCeiling(true);
                 box = obj.getWorldCollider();
             }
+            if (d.y() > 0) {
+                for (BoxCollider p : oneWays) {
+                    if (prevBottom <= p.top() + EPS && overlaps(box, p)) {
+                        double fix = p.top() - box.bottom();
+                        obj.setPosition(obj.getPosition().x(), obj.getPosition().y() + fix);
+                        physicsBody.setVelocity(new Vector2(physicsBody.getVelocity().x(), 0));
+                        physicsBody.setGrounded(true);
+                        box = obj.getWorldCollider();
+                    }
+                }
+            }
         }
-        
     }
 
     private static boolean overlaps(BoxCollider box, BoxCollider solid) {

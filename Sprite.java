@@ -85,6 +85,13 @@ public class Sprite {
         Graphics2D g = out.createGraphics();
         g.drawImage(image, w, 0, -w, h, null);   // a negative width draws the image mirrored
         g.dispose();
-        return new Sprite(out);
+        return width > 0 ? new Sprite(out, width, height) : new Sprite(out);
+    }
+
+    public Sprite scaled(int factor) {
+        if (image == null) return new Sprite(color, width * factor, height * factor);
+        int w = width > 0 ? width : image.getWidth(null);
+        int h = height > 0 ? height : image.getHeight(null);
+        return new Sprite(image, w * factor, h * factor);
     }
 }

@@ -64,11 +64,11 @@ public class RoomLoaderTest {
     }
 
     @Test
-    void startRoomLoadsFromResources() {
-        RoomData room = RoomLoader.load("start");
-        assertEquals("start", room.id());
-        assertEquals(30, room.tiles().length);
-        assertEquals(40, room.tiles()[0].length);
+    void room1LoadsFromResources() {
+        RoomData room = RoomLoader.load("room-1");
+        assertEquals("room-1", room.id());
+        assertEquals(16, room.tiles().length);
+        assertEquals(55, room.tiles()[0].length);
     }
 
     // ── build ──────────────────────────────────────────────────────────

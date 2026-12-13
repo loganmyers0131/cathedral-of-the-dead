@@ -1,0 +1,6 @@
+room=room-4
+x=184.14229144000006
+y=192.0
+health=100
+blood=0
+items=CROSSBOW
