@@ -67,8 +67,8 @@ public class RoomLoaderTest {
     void room1LoadsFromResources() {
         RoomData room = RoomLoader.load("room-1");
         assertEquals("room-1", room.id());
-        assertEquals(16, room.tiles().length);
-        assertEquals(55, room.tiles()[0].length);
+        assertEquals(15, room.tiles().length);
+        assertEquals(40, room.tiles()[0].length);
     }
 
     // ── build ──────────────────────────────────────────────────────────
@@ -116,31 +116,29 @@ public class RoomLoaderTest {
     }
 
     @Test
-    void floorTilesAreNonSolidBackgroundSprites() {
-        RoomData room = RoomLoader.parse("t", List.of("%%", "P%"));
+    void oneWayPlatformsAreNonSolidOneWayTileObjects() {
+        RoomData room = RoomLoader.parse("t", List.of("---", "P.."));
         RoomLoader.build(room);
-        // 2 floor objects from row 0 + 1 floor from row 1 = 3 floors, no walls
-        assertEquals(3, GameObject.all().size());
-        for (GameObject obj : GameObject.all()) {
-            assertFalse(obj.isSolid());
-            assertTrue(obj.hasSprite());
-            assertEquals(Layer.BACKGROUND, obj.getLayer());
-        }
+        assertEquals(1, GameObject.all().size());
+        GameObject platform = GameObject.all().get(0);
+        assertFalse(platform.isSolid());
+        assertTrue(platform.isOneWay());
+        assertTrue(platform.hasSprite());
+        assertEquals(Layer.TILE, platform.getLayer());
+        assertEquals(48.0, platform.getWorldCollider().size().x(), DELTA);
     }
 
     @Test
-    void wallsAndFloorsBuiltTogether() {
-        RoomData room = RoomLoader.parse("t", List.of("#%", "P%"));
+    void wallsAndPlatformsBuiltTogether() {
+        RoomData room = RoomLoader.parse("t", List.of("#--", "P.."));
         RoomLoader.build(room);
         List<GameObject> objs = GameObject.all();
-        assertEquals(3, objs.size());
-        // first object is the merged wall run on row 0
+        assertEquals(2, objs.size());
         assertEquals(Layer.TILE, objs.get(0).getLayer());
         assertTrue(objs.get(0).isSolid());
-        // remaining are floors
-        for (int i = 1; i < objs.size(); i++) {
-            assertEquals(Layer.BACKGROUND, objs.get(i).getLayer());
-            assertFalse(objs.get(i).isSolid());
-        }
+        assertFalse(objs.get(0).isOneWay());
+        assertEquals(Layer.TILE, objs.get(1).getLayer());
+        assertFalse(objs.get(1).isSolid());
+        assertTrue(objs.get(1).isOneWay());
     }
 }
